@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Registration Wizard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #2c1810 0%, #8b4513 50%, #daa520 100%);
+            color: #f5f5dc;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text fill="rgba(245,245,220,0.1)" font-size="20" y="50%">✨</text></svg>');
+            background-size: 50px 50px;
+            animation: sparkle 10s linear infinite;
+        }
+
+        @keyframes sparkle {
+            0% { transform: translateX(-50px) translateY(-50px); }
+            100% { transform: translateX(calc(100vw + 50px)) translateY(calc(100vh + 50px)); }
+        }
+
+        .wizard-container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #daa520;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(218, 165, 32, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #555;
+            z-index: 1;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 4px;
+            background: #daa520;
+            z-index: 2;
+            transition: width 0.5s ease;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #555;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 3;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: #daa520;
+            color: #2c1810;
+            box-shadow: 0 0 20px rgba(218, 165, 32, 0.8);
+        }
+
+        .step.completed {
+            background: #32cd32;
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            color: #daa520;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #f5f5dc;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #daa520;
+            border-radius: 10px;
+            color: #f5f5dc;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(218, 165, 32, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .radio-group label,
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+            font-weight: normal;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .radio-group label:hover,
+        .checkbox-group label:hover {
+            color: #ffd700;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            margin-right: 10px;
+            accent-color: #daa520;
+            transform: scale(1.3);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #daa520, #ffd700);
+            color: #2c1810;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(218, 165, 32, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .wizard-container {
+                margin: 20px;
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            button {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wizard-container">
+        <h1>Become Greatest Wizard</h1>
+        <div class="progress-bar" id="progressBar">
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
+        </div>
+
+        <form id="wizardForm">
+            <!-- Step 1: Basic Info -->
+            <div class="form-step active" id="step1">
+                <h2>Step 1: Enchant Your Identity</h2>
+                <div class="form-group">
+                    <label for="wizardName">Wizard Name</label>
+                    <input type="text" id="wizardName" name="wizardName" placeholder="Enter your magical name" required>
+                </div>
+                <div class="form-group">
+                    <label for="magicPassword">Secret Word</label>
+                    <input type="password" id="magicPassword" name="magicPassword" placeholder="Create a spellbinding password" required>
+                </div>
+            </div>
+
+            <!-- Step 2: Personal Details -->
+            <div class="form-step" id="step2">
+                <h2>Step 2: Reveal Your Essence</h2>
+                <div class="form-group">
+                    <label for="wizardBio">Wizard Biography</label>
+                    <textarea id="wizardBio" name="wizardBio" placeholder="Tell us about your magical journey"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Magical Affinity</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="affinity" value="fire"> 🔥 Fire</label>
+                        <label><input type="radio" name="affinity" value="water"> 💧 Water</label>
+                        <label><input type="radio" name="affinity" value="earth"> 🌿 Earth</label>
+                        <label><input type="radio" name="affinity" value="air"> 💨 Air</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Preferences -->
+            <div class="form-step" id="step3">
+                <h2>Step 3: Choose Your Path</h2>
+                <div class="form-group">
+                    <label>Magical Skills</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="skills" value="potions"> 🧪 Potions</label>
+                        <label><input type="checkbox" name="skills" value="spells"> ✨ Spells</label>
+                        <label><input type="checkbox" name="skills" value="summoning"> 🐉 Summoning</label>
+                        <label><input type="checkbox" name="skills" value="divination"> 🔮 Divination</label>
+                        <label><input type="checkbox" name="skills" value="transmutation"> 🔄 Transmutation</label>
+                        <label><input type="checkbox" name="skills" value="illusion"> 🎭 Illusion</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="realm">Magical Realm</label>
+                    <select id="realm" name="realm">
+                        <option value="">Choose your realm</option>
+                        <option value="enchanted_forest">🌲 Enchanted Forest</option>
+                        <option value="crystal_caves">💎 Crystal Caves</option>
+                        <option value="floating_islands">🏝️ Floating Islands</option>
+                        <option value="shadow_realm">🌑 Shadow Realm</option>
+                        <option value="eternal_flames">🔥 Eternal Flames</option>
+                        <option value="other">✨ Other Dimension</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="prevBtn" disabled>Previous</button>
+                <button type="button" id="nextBtn">Next</button>
+                <button type="submit" id="submitBtn" style="display: none;">Cast Spell (Submit)</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 3;
+        const formSteps = document.querySelectorAll('.form-step');
+        const steps = document.querySelectorAll('.step');
+        const progressBar = document.querySelector('.progress-bar');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function updateProgress() {
+            steps.forEach((step, index) => {
+                if (index + 1 < currentStep) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            });
+            const progressWidth = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            progressBar.style.setProperty('--progress-width', progressWidth + '%');
+            progressBar.querySelector('::after').style.width = progressWidth + '%';
+        }
+
+        function showStep(step) {
+            formSteps.forEach(formStep => formStep.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            prevBtn.disabled = step === 1;
+            nextBtn.style.display = step === totalSteps ? 'none' : 'inline-block';
+            submitBtn.style.display = step === totalSteps ? 'inline-block' : 'none';
+            updateProgress();
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+
+        document.getElementById('wizardForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            let spell = '🪄 Spell Cast! Your magical profile:\n\n';
+            for (let [key, value] of formData.entries()) {
+                if (key === 'skills') {
+                    spell += `Skills: ${value}\n`;
+                } else {
+                    spell += `${key}: ${value}\n`;
+                }
+            }
+            alert(spell + '\nWelcome to the magical realm!');
+        });
+
+        showStep(currentStep);
+    </script>
+</body>
+</html>
